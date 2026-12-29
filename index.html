@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Audio Spectrum Visualizer — FFT Web Audio & Canvas</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div>
+          <h1>Audio Spectrum Visualizer</h1>
+          <p class="subtitle">Análisis FFT en tiempo real · Web Audio API + HTML5 Canvas HiDPI</p>
+        </div>
+        <div class="source-actions">
+          <button type="button" id="synthBtn" class="btn-accent">🎹 Demo Synth</button>
+          <button type="button" id="micBtn" class="btn-ghost">🎤 Micrófono</button>
+          <label class="btn-ghost file-label">
+            📂 Audio local
+            <input type="file" id="localFileInput" accept="audio/*" multiple hidden />
+          </label>
+        </div>
+      </header>
+
+      <section class="stage-card" id="visualizerStage">
+        <canvas id="canvas" title="Click para cambiar modo de visualización (V)"></canvas>
+        <div class="drop-overlay" id="dropOverlay">Suelta tu archivo MP3 / WAV / OGG aquí</div>
+
+        <div class="hud-row">
+          <div class="telemetry">
+            <span class="pill" id="fpsReadout">60 FPS</span>
+            <span class="pill" id="dbReadout">-60 dB</span>
+            <span class="pill" id="hzReadout">0 Hz</span>
+          </div>
+
+          <div class="bands">
+            <div class="band">
+              <span>Graves</span>
+              <div class="band-track"><div class="band-fill bass" id="bassBar"></div></div>
+            </div>
+            <div class="band">
+              <span>Medios</span>
+              <div class="band-track"><div class="band-fill mid" id="midBar"></div></div>
+            </div>
+            <div class="band">
+              <span>Agudos</span>
+              <div class="band-track"><div class="band-fill treble" id="trebleBar"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-toolbar">
+          <div class="group" aria-label="Modo de visualización">
+            <button type="button" class="pill-btn" data-mode="bars">Barras</button>
+            <button type="button" class="pill-btn" data-mode="mirror">Espejo</button>
+            <button type="button" class="pill-btn" data-mode="wave">Onda</button>
+            <button type="button" class="pill-btn" data-mode="circle">Círculo</button>
+          </div>
+
+          <div class="group" aria-label="Paleta de color">
+            <button type="button" class="pill-btn" data-palette="cyberpunk">Cyberpunk</button>
+            <button type="button" class="pill-btn" data-palette="rainbow">Arcoíris</button>
+            <button type="button" class="pill-btn" data-palette="ocean">Océano</button>
+            <button type="button" class="pill-btn" data-palette="fire">Fuego</button>
+          </div>
+
+          <div class="group">
+            <label class="inline-select">
+              FFT
+              <select id="fftSelect">
+                <option value="256">256</option>
+                <option value="512" selected>512</option>
+                <option value="1024">1024</option>
+                <option value="2048">2048</option>
+              </select>
+            </label>
+            <button type="button" id="fullscreenBtn" class="pill-btn" title="Pantalla completa (F)">⛶</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card player">
+        <div class="player-top">
+          <div class="now-playing">
+            <div class="player-art" id="playerArt">🎵</div>
+            <div>
+              <h2 id="currentTrackName">Sin pista seleccionada</h2>
+              <p id="currentArtistName">Elige Demo Synth, micrófono, un archivo local o busca en iTunes</p>
+            </div>
+          </div>
+
+          <div class="transport">
+            <button type="button" id="prevBtn" class="icon-btn" title="Anterior (←)">⏮</button>
+            <button type="button" id="playPauseBtn" class="play-btn" title="Play/Pause (Espacio)">▶</button>
+            <button type="button" id="nextBtn" class="icon-btn" title="Siguiente (→)">⏭</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar" role="progressbar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="time-row">
+            <span id="currentTime">0:00</span>
+            <span id="totalTime">0:00</span>
+          </div>
+        </div>
+
+        <div class="player-bottom">
+          <div class="volume-wrap">
+            <button type="button" id="muteBtn" class="icon-btn sm" title="Silenciar (M)">🔊</button>
+            <input type="range" id="volumeSlider" min="0" max="100" value="70" aria-label="Volumen" />
+            <span id="volumeValue" class="mono">70%</span>
+          </div>
+
+          <label class="inline-select">
+            Velocidad
+            <select id="speedSelect">
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <form class="search-form" id="searchForm">
+          <input type="search" id="searchInput" placeholder="Buscar canciones o artistas en iTunes..." autocomplete="off" />
+          <button type="submit" id="searchBtn" class="btn-accent">Buscar</button>
+        </form>
+
+        <div class="chips">
+          <span class="muted">Sugerencias:</span>
+          <button type="button" class="chip" data-query="Daft Punk">Daft Punk</button>
+          <button type="button" class="chip" data-query="The Weeknd">The Weeknd</button>
+          <button type="button" class="chip" data-query="Soda Stereo">Soda Stereo</button>
+          <button type="button" class="chip" data-query="Coldplay">Coldplay</button>
+          <button type="button" class="chip" data-query="Hans Zimmer">Hans Zimmer</button>
+        </div>
+
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="results" role="tab" aria-selected="true">
+            Resultados (<span id="resultsCount">0</span>)
+          </button>
+          <button type="button" class="tab-btn" data-tab="related" role="tab" aria-selected="false">
+            Relacionados (<span id="relatedCount">0</span>)
+          </button>
+          <button type="button" class="tab-btn" data-tab="local" role="tab" aria-selected="false">
+            Archivos locales (<span id="localCount">0</span>)
+          </button>
+        </div>
+
+        <div id="resultsTab" class="tracks-grid" role="tabpanel"></div>
+        <div id="relatedTab" class="tracks-grid" role="tabpanel" hidden></div>
+        <div id="localTab" class="tracks-grid" role="tabpanel" hidden></div>
+      </section>
+
+      <footer class="footer">
+        Atajos: <kbd>Espacio</kbd> Play/Pause · <kbd>←</kbd>/<kbd>→</kbd> Pista · <kbd>Shift</kbd>+<kbd>←</kbd> Reiniciar ·
+        <kbd>↑</kbd>/<kbd>↓</kbd> Volumen · <kbd>M</kbd> Mute · <kbd>V</kbd> Modo · <kbd>F</kbd> Pantalla completa
+      </footer>
+    </div>
+
+    <audio id="audio" crossorigin="anonymous"></audio>
+    <div id="toast" class="toast" role="status"></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
