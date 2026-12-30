@@ -1,76 +1,75 @@
-# Audio Spectrum Visualizer (Web Audio API + Canvas FFT)
+# Visualizador de Espectro de Audio (Web Audio API + Canvas FFT)
 
-Interactive, zero-dependency **real-time audio spectrum visualizer** built with **HTML5 Canvas (HiDPI 60 FPS)**, **Web Audio API (FFT)**, and **Vanilla ES Modules**.
+[![CI](https://github.com/thelimmp/audio-spectrum-visualizer/actions/workflows/ci.yml/badge.svg)](https://github.com/thelimmp/audio-spectrum-visualizer/actions/workflows/ci.yml)
+[![Demo en vivo](https://img.shields.io/badge/Demo%20en%20vivo-GitHub%20Pages-0EA5E9?style=flat-square&logo=githubpages&logoColor=white)](https://thelimmp.github.io/audio-spectrum-visualizer/)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![Canvas](https://img.shields.io/badge/HTML5%20Canvas-HiDPI%2060%20FPS-E34F26?style=flat-square&logo=html5&logoColor=white)
+![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-10B981?style=flat-square)
 
-Originally created for the *Computer Graphics* course (7th Semester, Systems Engineering — UNA Puno) and upgraded with HiDPI rendering, 4 visualizer modes, 4 color palettes, local audio drag & drop, live microphone capture, an offline **Demo Synth** generator, real album artwork, live DSP telemetry (FPS, peak dB, dominant Hz, bass/mid/treble bands), automated Node tests, CI, and GitHub Pages deployment.
+Visualizador interactivo de **espectro de audio en tiempo real** sin dependencias externas, construido con **HTML5 Canvas (HiDPI 60 FPS)**, **Web Audio API (FFT)** y **ES Modules**. Incluye 4 modos gráficos, 4 paletas, archivos locales, micrófono en vivo, sintetizador demo offline y telemetría DSP.
 
-**Live Demo:** https://thelimmp.github.io/audio-spectrum-visualizer/
+> **🎧 Pruébalo en el navegador:** [thelimmp.github.io/audio-spectrum-visualizer](https://thelimmp.github.io/audio-spectrum-visualizer/)
 
----
+## Características principales
 
-## Features
+- **4 visualizadores en tiempo real:** `Barras` (con *peak-hold* descendente), `Onda` (osciloscopio), `Círculo` (espectro radial reactivo a bajos) y `Espejo` (barras simétricas).
+- **4 paletas de color:** `Arcoíris`, `Cyberpunk`, `Océano` y `Fuego`.
+- **Resolución FFT configurable:** `256`, `512`, `1024` o `2048` puntos.
+- **3 fuentes de audio:**
+  1. **iTunes Search API** (sin API key) con portadas en alta resolución (`300x300`) y pistas relacionadas.
+  2. **Archivos locales** (`drag & drop` o selector: `MP3`, `WAV`, `OGG`, `M4A`, `FLAC`).
+  3. **Micrófono en vivo** (protegido contra acople/retroalimentación) y **Demo Synth offline** (120 BPM).
+- **Telemetría DSP en vivo:** contador FPS, pico en dB, frecuencia dominante (Hz) y barras de energía *Graves / Medios / Agudos*.
+- **Controles completos:** barra de progreso interactiva, volumen persistido en `localStorage`, velocidad (`0.75x – 1.5x`), silencio y pantalla completa.
 
-- **4 Real-Time Visualizers:** `Barras` (with falling peak-hold caps), `Onda` (oscilloscope), `Círculo` (radial spectrum pulsing with bass), and `Espejo` (mirrored frequency bars).
-- **4 Color Palettes:** `Arcoíris`, `Cyberpunk`, `Océano`, and `Fuego`.
-- **Configurable FFT Resolution:** `256`, `512`, `1024`, or `2048` points.
-- **3 Audio Sources:**
-  1. **iTunes Search API** (no API key required) with real album artwork and related tracks.
-  2. **Local Audio Files** (drag & drop or file picker: `MP3`, `WAV`, `OGG`, `M4A`, `FLAC`).
-  3. **Live Microphone & Offline Demo Synth** (120 BPM Web Audio synthwave loop so it works even offline).
-- **Live DSP Telemetry:** FPS counter, peak dB meter, dominant frequency (Hz), and Bass / Mid / Treble energy bars.
-- **Playback Controls:** Safe click/drag seek bar, volume (persisted in `localStorage`), mute, speed (`0.75x` – `1.5x`), prev/next/restart, and fullscreen mode.
+## Atajos de teclado
 
----
+| Tecla | Acción |
+| :---: | :--- |
+| `Espacio` | Reproducir / Pausar |
+| `←` / `→` | Pista anterior / siguiente |
+| `Shift + ←` | Reiniciar pista |
+| `↑` / `↓` | Volumen ±5 % |
+| `M` | Silenciar / Activar sonido |
+| `V` | Cambiar modo visualizador |
+| `F` | Pantalla completa |
 
-## Keyboard Shortcuts
+## Inicio rápido
 
-| Key | Action |
-| --- | --- |
-| `Space` | Play / Pause |
-| `←` / `→` | Previous / Next track |
-| `Shift + ←` | Restart track |
-| `↑` / `↓` | Volume ±5% |
-| `M` | Mute / Unmute |
-| `V` | Cycle visualizer mode |
-| `F` | Toggle fullscreen |
-
----
-
-## Run Locally
-
-Because it uses ES modules, serve it over HTTP (no build step required):
+Como usa ES Modules nativos, solo necesitas servir la carpeta por HTTP (sin paso de compilación):
 
 ```bash
+git clone https://github.com/thelimmp/audio-spectrum-visualizer.git
+cd audio-spectrum-visualizer
 python -m http.server 8080
 ```
 
-Open `http://localhost:8080`.
+Abre `http://localhost:8080` en tu navegador.
 
----
-
-## Tests & CI
+## Pruebas y CI
 
 ```bash
 npm run check
 npm test
 ```
 
-Uses Node.js built-in `node:test` + `node:assert/strict` (zero dependencies) to verify DSP utilities (`formatTime`, `computeSeekTime`, `computeFrequencyMetrics`, `getPaletteColor`, `dedupeTracks`, `upgradeArtworkUrl`) and module integrity.
+Usa `node:test` + `node:assert/strict` (cero dependencias) para verificar **11 pruebas** de utilidades DSP (`formatTime`, `computeSeekTime`, `computeFrequencyMetrics`, `getPaletteColor`, `dedupeTracks`, `upgradeArtworkUrl`) e integridad modular. GitHub Actions valida los tests y despliega automáticamente en **GitHub Pages**.
 
----
+## Estructura del proyecto
 
-## Key Bugfixes Over Original `aspectro`
+```text
+audio-spectrum-visualizer/
+├── .github/workflows/      # CI de pruebas + despliegue automático GitHub Pages
+├── index.html              # Interfaz principal
+├── css/                    # Estilos modernos
+├── js/                     # AudioEngine, visualizadores Canvas HiDPI y utilidades DSP
+├── tests/                  # 11 pruebas unitarias (node:test)
+├── package.json
+├── LICENSE
+└── README.md
+```
 
-- Renamed `Audio` module to `AudioEngine` so it never shadows global `window.Audio`.
-- Replaced racy `setInterval` crossfades with cancellable `GainNode` ramps.
-- Added HiDPI `devicePixelRatio` scaling and removed per-bar `shadowBlur` for smooth 60 FPS.
-- Clamped seek bar calculations and guarded against `NaN`/`Infinity` audio durations.
-- Rendered real iTunes album artwork (upgraded to `300x300`) instead of static emoji placeholders.
-- Added microphone feedback protection (mic connects only to `AnalyserNode`, never to speakers).
-- Renamed `aspectro.html` to `index.html` for GitHub Pages compatibility.
+## Autor y Licencia
 
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE).
+Desarrollado por **Andersson C.** ([@thelimmp](https://github.com/thelimmp)).  
+Distribuido bajo la licencia [MIT](LICENSE).
